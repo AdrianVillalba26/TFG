@@ -30,6 +30,14 @@ export class CompetitionListComponent implements OnInit {
 
   professorName: string = '';
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+  closeModalCallback: (() => void) | null = null;
+
+
   constructor(private competitionService: CompetitionService, private router: Router, private tokenService: TokenService, private userService: UserService) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -131,6 +139,43 @@ export class CompetitionListComponent implements OnInit {
       this.loadCompetitionsProfessor();
     }
   }
+
+
+  onCompetitionCreated(message: string) {
+    this.openSuccessModal(message, () => {
+      this.closeModal();
+    });
+  }
+
+  onCompetitionError(message: string) {
+    this.openErrorModal(message);
+  }
+
+  openSuccessModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Operación Exitosa';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-success-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  openErrorModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Atención / Error';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-error-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  closeAppModal() {
+    this.showAppModal = false;
+    const cb = this.closeModalCallback;
+    this.closeModalCallback = null;
+    if (cb) {
+      cb();
+    }
+  }
+  
 
   navigateToCompetitionView(competitionName: string, competitionId: number) {
     this.router.navigate(['/competicion/' + competitionName], { state: { professorName: this.professorName, competitionId: competitionId } });

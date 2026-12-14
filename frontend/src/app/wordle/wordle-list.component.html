@@ -50,3 +50,35 @@
         <app-wordle [folderId]="0" [professorName]="professorName"></app-wordle>
     </div>
 </div>
+
+<!-- Modal de confirmación de borrado -->
+<div class="app-modal-backdrop" *ngIf="showDeleteConfirmModal" (click)="cancelDeleteConfirm()">
+    <div class="app-modal-content" (click)="$event.stopPropagation()">
+        <div class="app-modal-header modal-neutral-bg">
+            <h5 class="app-modal-title">Confirmar eliminación</h5>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ deleteConfirmMessage }}</p>
+            <div class="app-modal-actions">
+                <button type="button" class="btn btn-secondary app-modal-btn"
+                    (click)="cancelDeleteConfirm()">Cancelar</button>
+                <button type="button" class="btn btn-danger app-modal-btn"
+                    (click)="confirmDeleteWordleAndFolder()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal genérico de aviso / error -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content" (click)="$event.stopPropagation()">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button type="button" class="app-modal-close" aria-label="Close"
+                (click)="closeAppModal()">x</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+        </div>
+    </div>
+</div>

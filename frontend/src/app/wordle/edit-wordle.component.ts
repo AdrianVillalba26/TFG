@@ -26,6 +26,14 @@ export class EditWordleComponent implements OnInit {
 
   professorName: string = '';
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+  closeModalCallback: (() => void) | null = null;
+
+
   constructor(private wordleService: WordleService, private route: ActivatedRoute, private tokenService: TokenService, private competitionService: CompetitionService, private contestService: ContestService, private router: Router) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -94,15 +102,49 @@ export class EditWordleComponent implements OnInit {
   }
 
   updateWordle(): void {
-    this.wordleService.updateWordle(this.wordInitial, this.wordle, this.contestsUse).subscribe({
+    if (!this.wordle || this.wordle.trim() === '') {
+      this.openErrorModal('La palabra del Wordle no puede estar vacía.');
+      return;
+    }
+
+    this.wordleService.updateWordle(this.wordInitial, this.wordle.trim(), this.contestsUse).subscribe({
       next: () => {
-        alert('Wordle editado correctamente');
+        this.openSuccessModal('Wordle editado correctamente.', () => {
+          this.router.navigate(['/wordles'], { state: { professorName: this.professorName } });
+        });
       },
       error: (e) => {
         console.error('Error editando el wordle', e);
+        this.openErrorModal('Ha ocurrido un error al editar el wordle.');
       }
     });
   }
+
+  openSuccessModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Operación Exitosa';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-success-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  openErrorModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Atención / Error';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-error-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  closeAppModal() {
+    this.showAppModal = false;
+    const cb = this.closeModalCallback;
+    this.closeModalCallback = null;
+    if (cb) {
+      cb();
+    }
+  }
+  
 
   goBack() {
     this.router.navigate(['/wordles']);

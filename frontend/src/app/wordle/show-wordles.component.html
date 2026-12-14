@@ -140,3 +140,37 @@
         </div>
     </div>
 </div>
+
+
+<!-- Modal genérico flotante de la aplicación para avisos y estados -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button *ngIf="!isRedirectModal" type="button" class="app-close-btn" aria-label="Close" (click)="closeAppModal()">×</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+            
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal de confirmación para eliminar wordles seleccionados -->
+<div class="app-modal-backdrop" *ngIf="showDeleteWordleModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header modal-neutral-bg">
+            <h5 class="app-modal-title">Aviso</h5>
+        </div>
+        <div class="app-modal-body">
+            <p>¿Está seguro de que desea eliminar {{ selectedWordles.length }} wordle(s) seleccionado(s)?</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-3 mb-2">
+                <button type="button" class="btn btn-secondary px-4 w-100 w-sm-auto modal-btn-spacer"
+                    (click)="cancelDeleteWordles()">Cancelar</button>
+                <button type="button" class="btn btn-danger px-4 w-100 w-sm-auto"
+                    (click)="confirmDeleteWordles()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>

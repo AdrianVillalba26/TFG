@@ -22,7 +22,22 @@
 
 <div class="modal-backdrop" *ngIf="showModal" (click)="closeModalOnBackdropClick($event)">
     <div class="modal">
-        <app-new-student [competitionId]="competitionId" [professorName]="professorName">
+        <app-new-student [competitionId]="competitionId" [professorName]="professorName" (close)="handleStudentClose($event)">
         </app-new-student>
     </div>
+</div>
+
+
+<!--Modal integrado de la aplicación (para éxito y para error)-->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+  <div class="app-modal-content">
+    <!-- Se le aplica dinámicamente bg-success o bg-danger mediante modalHeaderClass -->
+    <div class="app-modal-header" [ngClass]="modalHeaderClass">
+      <h5 class="app-modal-title">{{ modalTitle }}</h5>
+      <button type="button" class="app-close-btn" aria-label="Close" (click)="closeAppModal()">×</button>
+    </div>
+    <div class="app-modal-body">
+      {{ modalMessage }}
+    </div>
+  </div>
 </div>

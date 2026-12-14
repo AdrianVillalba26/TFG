@@ -16,6 +16,14 @@ export class EditUserComponent implements OnInit {
   email: string = '';
   password: string = '';
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+  closeModalCallback: (() => void) | null = null;
+
+
   constructor(private route: ActivatedRoute, private userService: UserService, private router: Router) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -35,6 +43,7 @@ export class EditUserComponent implements OnInit {
       },
       error: (e) => {
         console.error('Error obteniendo el usuario', e);
+        this.openErrorModal('No se pudieron cargar los datos del usuario.');
       }
     });
   }
@@ -48,14 +57,43 @@ export class EditUserComponent implements OnInit {
     }
     this.userService.updateUser(this.oldUserName, this.updatedUser).subscribe({
       next: () => {
-        alert('Usuario correctamente actualizado');
+        this.openSuccessModal('Usuario correctamente actualizado.', () => {
+          this.router.navigate(['/usuarios']);
+        });
       },
       error: (e) => {
         console.error('Error actualizando el usuario', e);
+        this.openErrorModal('Ha ocurrido un error al actualizar el usuario.');
       }
     })
   }
 
+  openSuccessModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Operación Exitosa';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-success-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  openErrorModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Atención / Error';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-error-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  closeAppModal() {
+    this.showAppModal = false;
+    const cb = this.closeModalCallback;
+    this.closeModalCallback = null;
+    if (cb) {
+      cb();
+    }
+  }
+
+  
   goBack() {
     this.router.navigate(['/usuarios']);
   }

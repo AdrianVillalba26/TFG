@@ -26,6 +26,17 @@ export class CompetitionViewComponent implements OnInit {
 
   isModalOpen: boolean = false;
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-success-bg';
+
+
+  showQuestionModal: boolean = false;
+  isRedirectModal: boolean = false;
+
+
   constructor(private route: ActivatedRoute, private tokenService: TokenService, private contestService: ContestService, private router: Router, private competitionService: CompetitionService) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -55,6 +66,33 @@ export class CompetitionViewComponent implements OnInit {
       }
     });
   }
+
+
+  handleContestClose(message?: any) {
+    this.isModalOpen = false;
+    this.contests = [];
+    this.loadContests();
+
+    if (message && typeof message === 'string') {
+      this.modalMessage = message;
+
+      
+      if (message.toLowerCase().includes('error')) {
+        this.modalTitle = 'Atención / Error';
+        this.modalHeaderClass = 'modal-error-bg';
+      } else {
+        this.modalTitle = 'Operación Exitosa';
+        this.modalHeaderClass = 'modal-success-bg';
+      }
+      this.showAppModal = true;
+    }
+  }
+
+  // --- Método para cerrar el modal genérico de aviso ---
+  closeAppModal() {
+    this.showAppModal = false;
+  }
+
 
   startEditing() {
     this.tempCompetitionName = this.competitionName;
@@ -87,17 +125,36 @@ export class CompetitionViewComponent implements OnInit {
     this.router.navigate(['/' + contestId + '/concurso'], { state: { competitionName: this.competitionName, competitionId: this.competitionId, professorName: this.professorName } });
   }
 
-  deleteCompetition() {
-    const confirmDelete = confirm('¿Está seguro de que desea eliminar esta competición?');
-    if (confirmDelete) {
-      this.competitionService.deleteCompetition(this.competitionId).subscribe({
-        next: () => {
-          alert('Competición eliminada con éxito');
-          this.goBack();
-        },
-        error: (err) => console.error('Error al eliminar la competición:', err)
-      });
-    }
+
+  askDeleteCompetition () {
+    this.showQuestionModal = true;
+  }
+
+  cancelDelete() {
+    this.showQuestionModal = false;
+  }
+
+  confirmDeleteCompetition() {
+    this.showQuestionModal = false;
+
+    this.competitionService.deleteCompetition(this.competitionId).subscribe({
+
+      next: () => {
+        this.modalTitle = 'Operación Exitosa';
+        this.modalMessage = 'Competición eliminada con éxito';
+        this.modalHeaderClass = 'modal-success-bg';
+        this.isRedirectModal = true;
+        this.showAppModal = true;
+      },
+      error: (err) => {
+        console.error('Error al eliminar la competición', err);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al eliminar la competición';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
+      }
+    })
   }
 
   openCreateContest() {
@@ -117,5 +174,10 @@ export class CompetitionViewComponent implements OnInit {
 
   goBack() {
     this.router.navigate(['/competiciones'], { state: { professorName: this.professorName } });
+  }
+
+  closeSuccessModalAndRedirect() {
+    this.showAppModal = false;
+    this.goBack();
   }
 }

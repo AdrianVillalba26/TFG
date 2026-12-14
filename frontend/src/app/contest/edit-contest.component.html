@@ -59,3 +59,24 @@
 
     <app-footer></app-footer>
 </div>
+
+
+
+
+<!-- Modal genérico flotante de la aplicación (éxito / error) -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button *ngIf="!isRedirectModal" type="button" class="app-close-btn" aria-label="Close" (click)="closeAppModal()">×</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+
+            <div *ngIf="showRedirectButton" class="text-center mt-3">
+                <button type="button" class="btn btn-success px-4"
+                    (click)="closeSuccessModalAndRedirect()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -106,6 +106,89 @@
   box-sizing: border-box;
 }
 
+
+/* --- Estilos definitivos para el modal genérico --- */
+.app-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-modal-content {
+  background-color: #ffffff;
+  padding: 0;
+  /* Quitamos padding para que el header ocupe todo el ancho superior */
+  border-radius: 8px;
+  overflow: hidden;
+  /* Esto hace que el fondo de color respete las esquinas redondeadas */
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 420px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.app-modal-body {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #495057;
+  padding: 28px 20px;
+}
+
+.app-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 16px 20px;
+}
+
+/* Fondo verde estricto para éxito */
+.app-modal-header.modal-success-bg {
+  background-color: #198754 !important;
+}
+
+/* Fondo rojo estricto para error */
+.app-modal-header.modal-error-bg {
+  background-color: #dc3545 !important;
+}
+
+.app-modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #ffffff !important;
+  text-align: center;
+  width: 100%;
+}
+
+.app-close-btn {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #ffffff !important;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+
+.app-close-btn:hover {
+  opacity: 0.75;
+}
+
+
 @media (max-width: 768px) {
 
   .students-table thead th,

@@ -50,3 +50,22 @@
         </div>
     </div> <app-footer></app-footer>
 </div>
+
+
+<!-- Modal genérico de éxito / error -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content" (click)="$event.stopPropagation()">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button *ngIf="modalHeaderClass !== 'modal-success-bg'" type="button" class="app-modal-close"
+                aria-label="Close" (click)="closeAppModal()">&times;</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+            <div *ngIf="modalHeaderClass === 'modal-success-bg'" class="app-modal-actions">
+                <button type="button" class="btn btn-success app-modal-btn"
+                    (click)="closeAppModal()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>

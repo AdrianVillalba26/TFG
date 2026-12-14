@@ -20,7 +20,8 @@
     margin-top: 0;
     margin-bottom: 10px;
     cursor: pointer;
-    overflow-wrap: break-word;  /* Parte palabras largas */
+    overflow-wrap: break-word;
+    /* Parte palabras largas */
     word-break: break-word;
 }
 
@@ -38,15 +39,16 @@
     color: #cb0017;
     font-size: 1.1em;
     font-weight: bold;
-    overflow-wrap: break-word;  /* Parte palabras largas */
+    overflow-wrap: break-word;
+    /* Parte palabras largas */
     word-break: break-word;
 }
 
 /* Contenedor para los botones */
 .button-group {
-  display: flex;
-  gap: 5px;
-  align-items: center;
+    display: flex;
+    gap: 5px;
+    align-items: center;
 }
 
 /* Botones */
@@ -142,51 +144,154 @@
     margin-right: 5px;
 }
 
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1040;
+    display: block;
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+}
+
+/* Estilos para los modales personalizados */
+/* Fondo oscuro translúcido */
+.app-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-modal-content {
+    background-color: #ffffff;
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 420px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.app-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 16px 20px;
+}
+
+.app-modal-header.modal-success-bg {
+    background-color: #198754 !important;
+}
+
+.app-modal-header.modal-error-bg {
+    background-color: #dc3545 !important;
+}
+
+.app-modal-header.modal-neutral-bg {
+    background-color: #6c757d !important;
+}
+
+.app-modal-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffffff !important;
+    text-align: center;
+    width: 100%;
+}
+
+.app-close-btn {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: #ffffff !important;
+    cursor: pointer;
+    padding: 0;
+    transition: opacity 0.2s;
+}
+
+.app-close-btn:hover {
+    opacity: 0.75;
+}
+
+.app-modal-body {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #495057;
+    padding: 28px 20px 32px 20px;
+}
+
+/* Separación para los botones del modal de pregunta */
+.modal-btn-spacer {
+    margin-right: 12px !important;
+}
+
 @media (max-width: 768px) {
-  .contest-info {
-    padding: 20px 15px;
-    padding-top: 95px;
-    box-sizing: border-box;
-  }
+    .modal-btn-spacer {
+        margin-right: 0 !important;
+        margin-bottom: 12px !important;
+    }
 
-  .contest-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+    .contest-info {
+        padding: 20px 15px;
+        padding-top: 95px;
+        box-sizing: border-box;
+    }
 
-  .button-group {
-    margin-top: 10px;
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+    .contest-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 
-  .nav-tabs {
-    flex-direction: column;
-    border-top: 3px solid #cb0017;
-    border-bottom: none;
-  }
+    .button-group {
+        margin-top: 10px;
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
 
-  .tab-item {
-    width: 100%;
-    text-align: left;
-    padding: 14px 20px;
-    border-bottom: 1px solid #f1f3f5;
-    border-left: 4px solid transparent; /* Sin borde lateral por defecto */
-    margin-bottom: 0;
-    box-sizing: border-box;
-  }
+    .nav-tabs {
+        flex-direction: column;
+        border-top: 3px solid #cb0017;
+        border-bottom: none;
+    }
 
-  .tab-item.active {
-    background-color: #f1f3f5 !important;
-    border-left: 4px solid #cb0017 !important;
-    border-bottom: 1px solid #f1f3f5 !important;
-    color: #000000 !important;
-    font-weight: bold !important;
-  }
+    .tab-item {
+        width: 100%;
+        text-align: left;
+        padding: 14px 20px;
+        border-bottom: 1px solid #f1f3f5;
+        border-left: 4px solid transparent;
+        /* Sin borde lateral por defecto */
+        margin-bottom: 0;
+        box-sizing: border-box;
+    }
 
-  .tab-content {
-    padding: 15px;
-  }
+    .tab-item.active {
+        background-color: #f1f3f5 !important;
+        border-left: 4px solid #cb0017 !important;
+        border-bottom: 1px solid #f1f3f5 !important;
+        color: #000000 !important;
+        font-weight: bold !important;
+    }
+
+    .tab-content {
+        padding: 15px;
+    }
 }

@@ -42,7 +42,22 @@ export class ShowWordlesComponent implements OnInit {
   foldersWithOutWordles: Folder[] = [];
   currentSelectedFolderId: string | number | null = 0;
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg'; 
+  isRedirectModal: boolean = false;
+  showDeleteWordleModal: boolean = false;
+
+
   constructor(private wordleService: WordleService, private route: ActivatedRoute, private tokenService: TokenService, private contestService: ContestService) { }
+
+
+  closeAppModal() {
+    this.showAppModal = false;
+  }
+
 
   ngOnInit(): void {
     this.contestId = Number(this.route.snapshot.paramMap.get('contestId'));
@@ -126,7 +141,11 @@ export class ShowWordlesComponent implements OnInit {
     }
 
     if (this.wordles.some(w => w === newValue && w !== originalWordle) || this.availableRootWordles.some(w => w === newValue && w !== originalWordle)) {
-      alert(`El wordle "${newValue}" ya existe en la lista`);
+      this.modalTitle = 'Atención / Error';
+      this.modalMessage = `El wordle "${newValue}" ya existe en la lista`;
+      this.modalHeaderClass = 'modal-error-bg';
+      this.isRedirectModal = false;
+      this.showAppModal = true;
       return;
     }
 
@@ -153,20 +172,32 @@ export class ShowWordlesComponent implements OnInit {
     if (this.editingWordle) return;
 
     if (this.selectedWordles.length > 0) {
-      if (!confirm(`¿Seguro que quieres eliminar ${this.selectedWordles.length} wordle(s)?`)) {
-        return;
-      }
-      this.contestService.deleteWordlesInContest(this.contestId, this.selectedWordles).subscribe({
-        next: () => {
-          this.wordles = this.wordles.filter(w => !this.selectedWordles.includes(w));
-          this.selectedWordles = [];
-          this.checkHasWordles();
-        },
-        error: (e) => {
-          console.error('Error eliminando los wordles', e);
-        }
-      });
+      this.showDeleteWordleModal = true;
     }
+  }
+
+  cancelDeleteWordles() {
+    this.showDeleteWordleModal = false;
+  }
+
+  confirmDeleteWordles() {
+    this.showDeleteWordleModal = false;
+
+    this.contestService.deleteWordlesInContest(this.contestId, this.selectedWordles).subscribe({
+      next: () => {
+        this.wordles = this.wordles.filter(w => !this.selectedWordles.includes(w));
+        this.selectedWordles = [];
+        this.checkHasWordles();
+      },
+      error: (e) => {
+        console.error('Error eliminando los wordles', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al eliminar los wordles';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
+      }
+    });
   }
 
   startModifyOrder() {
@@ -192,11 +223,20 @@ export class ShowWordlesComponent implements OnInit {
   saveOrder() {
     this.contestService.changeWordlesPosition(this.contestId, this.wordles).subscribe({
       next: () => {
-        alert('Orden correctamente modificado');
+        this.modalTitle = 'Operación Exitosa';
+        this.modalMessage = 'Orden correctamente modificado';
+        this.modalHeaderClass = 'modal-success-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
         this.isModifyingOrder = false;
       },
       error: (e) => {
         console.error('Error modificando el orden', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Error al modificar el orden';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       }
     });
   }
@@ -204,13 +244,19 @@ export class ShowWordlesComponent implements OnInit {
   randomModeChanged() {
     this.contestService.editRandomMode(this.randomMode, this.contestId).subscribe({
       next: (mode) => {
-        if (mode)
-          alert('Modo aleatorio activado');
-        else
-          alert('Modo aleatorio desactivado');
+        this.modalTitle = 'Aviso';
+        this.modalMessage = mode ? 'Modo aleatorio activado' : 'Modo aleatorio desactivado';
+        this.modalHeaderClass = 'modal-neutral-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       },
       error: (e) => {
         console.error('Error modificando el modo de juego', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Error al modificar el modo aleatorio';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       }
     })
   }
@@ -218,13 +264,19 @@ export class ShowWordlesComponent implements OnInit {
   accentModeChanged() {
     this.contestService.editAccentMode(this.accentMode, this.contestId).subscribe({
       next: (mode) => {
-        if (mode)
-          alert('Modo tildes activado');
-        else
-          alert('Modo tildes desactivado');
+        this.modalTitle = 'Aviso';
+        this.modalMessage = mode ? 'Modo tildes activado' : 'Modo tildes desactivado';
+        this.modalHeaderClass = 'modal-neutral-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       },
       error: (e) => {
         console.error('Error modificando el modo de juego', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Error al modificar el modo tildes';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       }
     })
   }
@@ -298,7 +350,11 @@ export class ShowWordlesComponent implements OnInit {
     let newWordle = this.newWordleValue.trim();
 
     if (newWordle === '') {
-      alert('El nombre del wordle no puede estar vacío.');
+      this.modalTitle = 'Atención / Error';
+      this.modalMessage = 'El nombre del wordle no puede estar vacío.';
+      this.modalHeaderClass = 'modal-error-bg';
+      this.isRedirectModal = false;
+      this.showAppModal = true;
       return;
     }
 
@@ -306,33 +362,51 @@ export class ShowWordlesComponent implements OnInit {
 
     if (moreThanOneWord) {
       const newWordleNoSpaces = newWordle.replace(/\s+/g, '');
-      const confirmSave = confirm(`El Wordle cuenta con más de una palabra, se convertirá de "${newWordle.toUpperCase()}" a "${newWordleNoSpaces.toUpperCase()}"`);
-      if (!confirmSave)
-        return;
+      
       newWordle = newWordleNoSpaces;
     }
 
-    if (newWordle.length >= 10)
-      alert('Las palabras demasiado largas pueden afectar la visualización en dispositivos móviles. Se recomienda usar palabras de hasta 10 caracteres');
-
-    if (this.wordles.includes(newWordle.toUpperCase()) || this.availableRootWordles.includes(newWordle.toUpperCase())) {
-      const confirmSave = confirm(`El wordle "${newWordle}" ya existe, ¿Está seguro de que desea crearlo de nuevo?`);
-      if (!confirmSave)
-        return;
+    if (newWordle.length >= 10) {
+      this.modalTitle = 'Atención / Error';
+      this.modalMessage = 'El nombre del wordle tiene que ser más corto o no es válido.';
+      this.modalHeaderClass = 'modal-error-bg';
+      this.isRedirectModal = false;
+      this.showAppModal = true;
+      return;
     }
 
+    // Si ya existe, bloqueamos la creación y mostramos un error
+    if (this.wordles.includes(newWordle.toUpperCase()) || this.availableRootWordles.includes(newWordle.toUpperCase())) {
+      this.modalTitle = 'Atención / Error';
+      this.modalMessage = `El wordle "${newWordle}" ya existe. No se puede crear uno duplicado.`;
+      this.modalHeaderClass = 'modal-error-bg';
+      this.isRedirectModal = false;
+      this.showAppModal = true;
+      return;
+    }
 
-    this.wordleService.saveWordles([newWordle], 0, this.professorName, Number(this.currentSelectedFolderId)).subscribe({
+    this.executeSaveWordle(newWordle);
+  }
+  
+  private executeSaveWordle(wordle: string) {
+    this.wordleService.saveWordles([wordle], 0, this.professorName, Number(this.currentSelectedFolderId)).subscribe({
       next: () => {
         this.isCreatingNewWordle = false;
         this.newWordleValue = '';
         this.loadModalData();
+        this.loadContestWordles();
       },
       error: (e) => {
         console.error('Error al crear el nuevo wordle en el backend', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al guardar el wordle.';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showAppModal = true;
       }
     });
   }
+  
 
   onModalContentClick(event: MouseEvent) {
     event.stopPropagation();

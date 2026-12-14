@@ -17,6 +17,12 @@ export class StudentListComponent implements OnInit {
 
   showModal: boolean = false;
 
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-success-bg';
+
+
   constructor(private competitionService: CompetitionService, private router: Router, private route: ActivatedRoute) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -43,6 +49,33 @@ export class StudentListComponent implements OnInit {
       }
     });
   }
+
+
+  handleStudentClose(message?: any) {
+    this.showModal = false;
+    this.students = [];
+    this.loadStudents();
+
+    if (message && typeof message === 'string') {
+      this.modalMessage = message;
+
+      
+      if (message.toLowerCase().includes('error')) {
+        this.modalTitle = 'Atención / Error';
+        this.modalHeaderClass = 'modal-error-bg';
+      } else {
+        this.modalTitle = 'Operación Exitosa';
+        this.modalHeaderClass = 'modal-success-bg';
+      }
+      this.showAppModal = true;
+    }
+  }
+
+
+  closeAppModal() {
+    this.showAppModal = false;
+  }
+
 
   openStudentModal(): void {
     this.showModal = true;

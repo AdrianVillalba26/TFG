@@ -27,6 +27,16 @@ export class EditContestComponent {
 
   competitionName: string = '';
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-success-bg';
+  showQuestionModal: boolean = false;
+  isRedirectModal: boolean = false;
+  showRedirectButton: boolean = false;
+
+
   constructor(private route: ActivatedRoute, private contestService: ContestService, private router: Router) {
     this.competitionName = history.state.competitionName;
     this.router.events.subscribe(event => {
@@ -109,7 +119,12 @@ export class EditContestComponent {
 
     // Validar si activó el diccionario pero no adjuntó ningún archivo
     if (this.dictionary && !this.file) {
-      alert('Por favor, adjunta un fichero de diccionario válido antes de guardar el concurso.');
+      this.modalTitle = 'Atención / Error';
+      this.modalMessage = 'Por favor, adjunta un fichero de diccionario válido antes de guardar el concurso.';
+      this.modalHeaderClass = 'modal-error-bg';
+      this.isRedirectModal = false;
+      this.showRedirectButton = false;
+      this.showAppModal = true;
       return; // Detiene el guardado
     }
 
@@ -125,14 +140,38 @@ export class EditContestComponent {
 
     this.contestService.editContest(updatedContest).subscribe({
       next: () => {
-        alert('Concurso guardado con éxito');
-        this.goBack();
+        this.modalTitle = 'Operación Exitosa';
+        this.modalMessage = 'Concurso guardado con éxito';
+        this.modalHeaderClass = 'modal-success-bg';
+        this.isRedirectModal = true;         
+        this.showRedirectButton = true;     
+        this.showAppModal = true;
       },
-      error: (err) => console.error('Error al editar concurso', err)
+      error: (err) => {
+        console.error('Error al editar concurso', err);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al guardar el concurso';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showRedirectButton = false;
+        this.showAppModal = true;
+      }
     });
   }
 
   goBack() {
     this.router.navigate([Number(this.route.snapshot.paramMap.get('contestId')) + '/concurso'], { state: { professorName: this.professorName, competitionName: history.state.competitionName, competitionId: history.state.competitionId } });
+  }
+
+
+  closeAppModal() {
+    this.showAppModal = false;
+    this.showRedirectButton = false;
+  }
+
+  closeSuccessModalAndRedirect() {
+    this.showAppModal = false;
+    this.showRedirectButton = false;
+    this.goBack(); 
   }
 }

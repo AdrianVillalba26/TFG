@@ -30,6 +30,16 @@ export class ContestViewComponent implements OnInit {
   competitionId: number = 0;
   activeTab: string = '';
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-success-bg';
+  showQuestionModal: boolean = false;
+  isRedirectModal: boolean = false;
+  showRedirectButton: boolean = false;
+
+
   constructor(private contestService: ContestService, private route: ActivatedRoute, private router: Router, private tokenService: TokenService) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -77,25 +87,61 @@ export class ContestViewComponent implements OnInit {
   }
 
   deleteContest() {
-    const confirmDelete = confirm('¿Está seguro de que desea eliminar este concurso?');
-    if (confirmDelete) {
-      this.contestService.deleteContest(this.contestId).subscribe({
-        next: () => {
-          alert('Concurso eliminado con éxito');
-          this.router.navigate(['/competiciones']);
-        },
-        error: (err) => console.error('Error al eliminar el concurso:', err)
-      });
-    }
+    this.showQuestionModal = true;
   }
+
+  cancelDelete() {
+    this.showQuestionModal = false;
+  }
+
+  confirmDeleteContest() {
+    this.showQuestionModal = false;
+
+    this.contestService.deleteContest(this.contestId).subscribe({
+      next: () => {
+        this.modalTitle = 'Operación Exitosa';
+        this.modalMessage = 'Concurso eliminado con éxito';
+        this.modalHeaderClass = 'modal-success-bg';
+        this.isRedirectModal = true;
+        this.showRedirectButton = true;
+        this.showAppModal = true;
+      },
+      error: (err) => {
+        console.error('Error al eliminar el concurso:', err);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al eliminar el concurso';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showRedirectButton = false;
+        this.showAppModal = true;
+      }
+    });
+  }
+
+  closeAppModal () {
+    this.showAppModal = false;
+    this.showRedirectButton = false;
+  }
+
 
   copyContest() {
     this.contestService.copyContest(this.contestId).subscribe({
       next: () => {
-        alert('Concurso y wordles copiados correctamente');
+        this.modalTitle = 'Operación Exitosa';
+        this.modalMessage = 'Concurso y wordles copiados correctamente';
+        this.modalHeaderClass = 'modal-success-bg';
+        this.isRedirectModal = false; 
+        this.showRedirectButton = true; 
+        this.showAppModal = true;
       },
       error: (e) => {
         console.error('Error copiando el concurso', e);
+        this.modalTitle = 'Atención / Error';
+        this.modalMessage = 'Se ha producido un error al copiar el concurso';
+        this.modalHeaderClass = 'modal-error-bg';
+        this.isRedirectModal = false;
+        this.showRedirectButton = false;
+        this.showAppModal = true;
       }
     });
   }
@@ -142,4 +188,12 @@ export class ContestViewComponent implements OnInit {
   goBack() {
     this.router.navigate(['/competiciones'], { state: { professorName: this.professorName } });
   }
+
+
+  closeSuccessModalAndRedirect() {
+    this.showAppModal = false;
+    this.showRedirectButton = false;
+    this.navigateToCompetition(); 
+  }
+
 }

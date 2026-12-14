@@ -13,8 +13,13 @@
             </ng-container>
 
             <ng-template #editMode>
-                <input type="text" [(ngModel)]="tempCompetitionName" (blur)="saveName()" (keydown.enter)="saveName()"
-                    (keydown.escape)="cancelEditing()" class="edit-input" />
+                <input type="text" [(ngModel)]="tempCompetitionName" (keydown.enter)="saveName()"
+                    (keydown.escape)="cancelEditing()" class="edit-input" autofocus />
+
+                <span class="save-action" (click)="saveName()">
+                    <i class="fa fa-check"></i>Aceptar
+                </span>
+
                 <span class="cancel-action" (click)="cancelEditing()">
                     <i class="fa fa-times"></i>Cancelar
                 </span>
@@ -64,7 +69,7 @@
                 </div>
             </div>
         </div>
-        <button *ngIf="isProfessor" class="delete-competition" (click)="deleteCompetition()">
+        <button *ngIf="isProfessor" class="delete-competition" (click)="askDeleteCompetition()">
             <span class="fa fa-trash"></span>
             <span class="button-text">Eliminar competición</span>
         </button>
@@ -72,8 +77,47 @@
     <app-footer></app-footer>
 </div>
 
+
+
 <div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModalOnBackdropClick($event)">
     <div class="modal">
-        <app-contest [competitionId]="competitionId"></app-contest>
+        <app-contest [competitionId]="competitionId" (close)="handleContestClose($event)"></app-contest>
+    </div>
+</div>
+
+
+<!-- Modal genérico flotante de la aplicación (éxito / error) -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button *ngIf="!isRedirectModal" type="button" class="app-close-btn" aria-label="Close" (click)="closeAppModal()">×</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+
+            <div *ngIf="isRedirectModal" class="text-center mt-3">
+                <button type="button" class="btn btn-success px-4"
+                    (click)="closeSuccessModalAndRedirect()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="app-modal-backdrop" *ngIf="showQuestionModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header modal-neutral-bg">
+            <h5 class="app-modal-title">Aviso</h5>
+        </div>
+        <div class="app-modal-body">
+            <p>¿Está seguro de que desea eliminar esta competición?</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-3 mb-2">
+                <button type="button" class="btn btn-secondary px-4 w-100 w-sm-auto modal-btn-spacer"
+                    (click)="cancelDelete()">Cancelar</button>
+                <button type="button" class="btn btn-danger px-4 w-100 w-sm-auto"
+                    (click)="confirmDeleteCompetition()">Aceptar</button>
+            </div>
+        </div>
     </div>
 </div>

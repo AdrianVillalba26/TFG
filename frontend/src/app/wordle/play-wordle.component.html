@@ -84,5 +84,23 @@
         </div>
     </div>
 
+    <!-- Modal personalizado para avisar de que se acabó el tiempo -->
+    <div class="app-modal-backdrop" *ngIf="showTimeOutModal">
+        <div class="app-modal-content">
+            <div class="app-modal-header modal-neutral-bg">
+                <h5 class="app-modal-title">Aviso</h5>
+            </div>
+            <div class="app-modal-body">
+                <p>¡Se acabó el tiempo!</p>
+                <div class="d-flex justify-content-center mt-3 mb-2">
+                    <button type="button" class="btn btn-secondary px-4 w-100"
+                        (click)="closeTimeOutModal()">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <app-footer></app-footer>
 </body>
+
+

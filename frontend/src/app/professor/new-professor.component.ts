@@ -17,6 +17,14 @@ export class NewProfessorComponent {
   password!: string;
   isSubmitting = false;
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+  closeModalCallback: (() => void) | null = null;
+
+
   constructor(private authService: AuthService, private router: Router) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -43,17 +51,46 @@ export class NewProfessorComponent {
       error: (err) => {
         console.error('Error al crear la cuenta:', err);
         this.isSubmitting = false;
+        this.openErrorModal('Ha ocurrido un error al crear la cuenta.');
       },
       complete: () => {
-        alert('Usuario creado correctamente');
         this.isSubmitting = false;
-        this.router.navigate(['/usuarios']);
+        this.openSuccessModal('Usuario creado correctamente.', () => {
+          this.router.navigate(['/usuarios']);
+        });
       }
     };
 
     this.authService.new(this.newUser).subscribe(observer);
   }
 
+
+  openSuccessModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Operación Exitosa';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-success-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  openErrorModal(message: string, onClose?: () => void) {
+    this.modalTitle = 'Atención / Error';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-error-bg';
+    this.closeModalCallback = onClose ?? null;
+    this.showAppModal = true;
+  }
+
+  closeAppModal() {
+    this.showAppModal = false;
+    const cb = this.closeModalCallback;
+    this.closeModalCallback = null;
+    if (cb) {
+      cb();
+    }
+  }
+
+  
   goBack() {
     this.router.navigate(['/usuarios']);
   }

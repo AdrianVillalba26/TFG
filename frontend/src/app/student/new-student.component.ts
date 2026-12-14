@@ -14,7 +14,7 @@ export class NewStudentComponent {
   @Input() competitionId!: number;
   @Input() professorName!: string;
   @Input() competitionName!: string;
-  @Output() close = new EventEmitter<void>();
+  @Output() close = new EventEmitter<string | void>();
 
   newUser!: NewUser;
   userName!: string;
@@ -35,7 +35,9 @@ export class NewStudentComponent {
     const observer: Observer<any> = {
       next: (userId) => {
         this.competitionService.createUser(this.competitionId, userId).subscribe({
-          next: () => console.log('Usuario vinculado a la competición exitosamente'),
+          next: () => {console.log('Usuario vinculado a la competición exitosamente');
+            this.close.emit('Usuario creado correctamente.');
+          },
           error: (err) => console.error('Error al vincular al usuario:', err)
         });
       },
@@ -45,7 +47,7 @@ export class NewStudentComponent {
           this.competitionService.createUser(this.competitionId, existingUserId).subscribe({
             next: () => {
               console.log('Usuario vinculado a la competición exitosamente');
-              this.close.emit();
+              this.close.emit('Usuario creado correctamente.');
             },
             error: (err) => console.error('Error al vincular al usuario:', err)
           });
@@ -55,7 +57,6 @@ export class NewStudentComponent {
         }
       },
       complete: () => {
-        alert('Usuario creado correctamente');
         this.close.emit();
       }
     };
@@ -71,7 +72,7 @@ export class NewStudentComponent {
 
     this.competitionService.addByExcel(this.competitionId, formData).subscribe({
       next: () => {
-        alert('Alumnos creados correctamente');
+        this.close.emit('Alumnos creados correctamente.');
       },
       error: (error) => {
         console.error('Error creando los alumnos', error);

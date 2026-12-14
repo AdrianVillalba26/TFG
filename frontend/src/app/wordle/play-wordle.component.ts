@@ -96,6 +96,9 @@ export class PlayWordleComponent {
   isProfessor: boolean = false;
   professorName: string = '';
 
+  showTimeOutModal: boolean = false;
+
+
   constructor(private wordleService: WordleService, private contestService: ContestService, private tokenService: TokenService, private router: Router, private userService: UserService) {
     this.competitionName = history.state.competitionName;
     this.competitionId = history.state.competitionId;
@@ -567,9 +570,13 @@ export class PlayWordleComponent {
     } else {
       this.timeToFinish = '00:00';
       clearInterval(this.intervalId);
-      alert('¡Se acabó el tiempo!');
-      this.navigateToStatistics();
+      this.showTimeOutModal = true;
     }
+  }
+
+  closeTimeOutModal() {
+    this.showTimeOutModal = false;
+    this.navigateToStatistics();
   }
 
   padZero(num: number): string {

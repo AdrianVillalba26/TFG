@@ -38,6 +38,16 @@ export class WordleListComponent implements OnInit {
 
   modalVisible: boolean = false;
 
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+
+  showDeleteConfirmModal: boolean = false;
+  deleteConfirmMessage: string = '';
+
+
   constructor(private wordleService: WordleService, private tokenService: TokenService, private router: Router) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -66,6 +76,7 @@ export class WordleListComponent implements OnInit {
       },
       error: (e) => {
         console.error('Error obteniendo las carpetas', e);
+        this.openErrorModal('No se han podido obtener las carpetas.');
       }
     });
     this.wordleService.getWordlesByProfessor(this.professorName).subscribe({
@@ -73,7 +84,8 @@ export class WordleListComponent implements OnInit {
         this.wordleList = wordles.sort((a, b) => a.word.localeCompare(b.word));
       },
       error: (e) => {
-        console.error('Error obteniendo los wordle', e);
+        console.error('Error obteniendo los wordles', e);
+        this.openErrorModal('No se han podido obtener los wordles.');
       }
     });
   }
@@ -143,11 +155,12 @@ export class WordleListComponent implements OnInit {
     if (this.folderName && this.folderName.trim().length > 0) {
       this.wordleService.createFolder(this.folderName, this.professorName).subscribe({
         next: () => {
-          console.log('Carpeta creada correctamente');
           this.ngOnInit();
+          this.openSuccessModal('La carpeta se ha creado correctamente.');
         },
         error: (e) => {
           console.error('Error creando la carpeta', e);
+          this.openErrorModal('No se ha podido crear la carpeta');
         }
       });
       this.isCreatingFolder = false;
@@ -166,6 +179,7 @@ export class WordleListComponent implements OnInit {
       },
       error: (e) => {
         console.error('Error obteniendo las carpetas', e);
+        this.openErrorModal('No se han podido obtener las carpetas.');
       }
     });
     this.dropdownVisible = true;
@@ -180,9 +194,11 @@ export class WordleListComponent implements OnInit {
       next: () => {
         console.log('Wordles movidos correctamente');
         this.ngOnInit();
+        this.openSuccessModal('Los wordles se han movido correctamente.');
       },
       error: (e) => {
         console.error('Error moviendo los wordle', e);
+        this.openErrorModal('No se han podido mover los wordles seleccionados.')
       }
     });
     this.dropdownVisible = false;
@@ -190,6 +206,37 @@ export class WordleListComponent implements OnInit {
   }
 
   deleteWordleAndFolder() {
+    console.log('Pulsado borrar. Wordles:', this.selectedWordles, 'Carpetas:', this.selectedFolders);
+    if (this.selectedWordles.length === 0 && this.selectedFolders.length === 0) {
+      return;
+    }
+
+    const hasFolders = this.selectedFolders.length > 0;
+    const hasWordles = this.selectedWordles.length > 0;
+
+    if (hasFolders && hasWordles) {
+      this.deleteConfirmMessage = '¿Estás seguro de que deseas eliminar las carpetas y wordles seleccionados?';
+    } else if (hasFolders) {
+      this.deleteConfirmMessage = this.selectedFolders.length === 1
+        ? '¿Estás seguro de que deseas eliminar la carpeta seleccionada?'
+        : '¿Estás seguro de que deseas eliminar las carpetas seleccionadas?';
+    } else {
+      this.deleteConfirmMessage = this.selectedWordles.length === 1
+        ? '¿Estás seguro de que deseas eliminar el wordle seleccionado?'
+        : '¿Estás seguro de que deseas eliminar los wordles seleccionados?';
+    }
+
+    this.showDeleteConfirmModal = true;
+  }
+
+  cancelDeleteConfirm() {
+    this.showDeleteConfirmModal = false;
+    this.deleteConfirmMessage = '';
+  }
+
+  confirmDeleteWordleAndFolder() {
+    this.showDeleteConfirmModal = false;
+
     const selectedWordle = this.selectedWordles.map(
       (index) => this.wordleList[index]
     );
@@ -201,15 +248,14 @@ export class WordleListComponent implements OnInit {
     if (selectedFolderIds.length > 0) {
       this.wordleService.deleteFolders(selectedFolderIds).subscribe({
         next: () => {
-          console.log('Carpetas eliminadas correctamente');
-          this.folderList = this.folderList.filter(
-            (_, index) => !this.selectedFolders.includes(index)
-          );
           this.selectedFolders = [];
           this.updateButtonStates();
+          this.ngOnInit();
+          this.openSuccessModal('Las carpetas se han eliminado correctamente.');
         },
         error: (err) => {
           console.error('Error al eliminar las carpetas:', err);
+          this.openErrorModal('Ha ocurrido un error al eliminar las carpetas.');
         }
       });
     }
@@ -217,21 +263,38 @@ export class WordleListComponent implements OnInit {
     if (selectedWordle.length > 0) {
       this.wordleService.deleteWordles(selectedWordle).subscribe({
         next: () => {
-          console.log('Wordles eliminados correctamente');
-          this.wordleList = this.wordleList.filter(
-            (_, index) => !this.selectedWordles.includes(index)
-          );
           this.selectedWordles = [];
           this.updateButtonStates();
+          this.ngOnInit();
+          this.openSuccessModal('Los wordles se han eliminado correctamente.');
         },
         error: (err) => {
           console.error('Error al eliminar los wordles:', err);
+          this.openErrorModal('Ha ocurrido un error al eliminar los wordles.');
         }
       });
     }
 
-    this.router.navigate(['/wordles'], { state: { professorName: this.professorName } });
   }
+
+  openSuccessModal(message: string) {
+    this.modalTitle = 'Operación Exitosa';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-success-bg';
+    this.showAppModal = true;
+  }
+
+  openErrorModal(message: string) {
+    this.modalTitle = 'Atención / Error';
+    this.modalMessage = message;
+    this.modalHeaderClass = 'modal-error-bg';
+    this.showAppModal = true;
+  }
+
+  closeAppModal() {
+    this.showAppModal = false;
+  }
+
 
   createWordle() {
     this.modalVisible = true;

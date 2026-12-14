@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ContestService } from '../service/contest.service';
 import { Contest } from '../models/contest';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -12,6 +12,7 @@ import { NavigationStart, Router } from '@angular/router';
 export class ContestComponent implements OnInit {
 
   @Input() competitionId!: number;
+  @Output() close = new EventEmitter<string | void>();
 
   contestForm!: FormGroup;
 
@@ -47,16 +48,19 @@ export class ContestComponent implements OnInit {
     };
 
     if (newContest.startDate >= newContest.endDate) {
-      alert('La fecha de inicio es posterior a la de finalización');
+      this.close.emit('Error: La fecha de inicio es posterior a la de finalización');
       return;
     }
 
     this.contestService.createContest(newContest, this.competitionId).subscribe({
       next: () => {
-        alert('Concurso creado con éxito');
         this.contestForm.reset();
+        this.close.emit('Concurso creado con éxito');
       },
-      error: (err) => console.error('Error al crear concurso', err)
+      error: (err) => {
+        console.error('Error al crear concurso', err);
+        this.close.emit('Error al crear el concurso');
+      }  
     });
   }
 

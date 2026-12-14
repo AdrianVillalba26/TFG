@@ -79,3 +79,41 @@
 
     <app-footer></app-footer>
 </div>
+
+
+
+<!-- Modal genérico flotante de la aplicación (éxito / error) -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header" [ngClass]="modalHeaderClass">
+            <h5 class="app-modal-title">{{ modalTitle }}</h5>
+            <button *ngIf="!isRedirectModal" type="button" class="app-close-btn" aria-label="Close" (click)="closeAppModal()">×</button>
+        </div>
+        <div class="app-modal-body">
+            <p>{{ modalMessage }}</p>
+
+            <div *ngIf="showRedirectButton" class="text-center mt-3">
+                <button type="button" class="btn btn-success px-4"
+                    (click)="closeSuccessModalAndRedirect()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="app-modal-backdrop" *ngIf="showQuestionModal">
+    <div class="app-modal-content">
+        <div class="app-modal-header modal-neutral-bg">
+            <h5 class="app-modal-title">Aviso</h5>
+        </div>
+        <div class="app-modal-body">
+            <p>¿Está seguro de que desea eliminar este concurso?</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-3 mb-2">
+                <button type="button" class="btn btn-secondary px-4 w-100 w-sm-auto modal-btn-spacer"
+                    (click)="cancelDelete()">Cancelar</button>
+                <button type="button" class="btn btn-danger px-4 w-100 w-sm-auto"
+                    (click)="confirmDeleteContest()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
