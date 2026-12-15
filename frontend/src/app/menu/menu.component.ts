@@ -1,4 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { TokenService } from '../service/token.service';
 
 @Component({
@@ -19,10 +20,19 @@ export class MenuComponent implements OnInit {
   isStudent = false;
 
   mobilePhone: boolean = false;
-
   isMenuOpen: boolean = false;
 
-  constructor(private tokenService: TokenService) { }
+
+  showAppModal: boolean = false;
+  modalTitle: string = '';
+  modalMessage: string = '';
+  modalHeaderClass: string = 'modal-neutral-bg';
+  confirmButtonText: string = 'Aceptar';
+  confirmButtonClass: string = 'btn-danger';
+  confirmModalCallback: (() => void) | null = null;
+
+
+  constructor(private tokenService: TokenService, private router: Router) { }
 
   ngOnInit(): void {
 
@@ -45,10 +55,38 @@ export class MenuComponent implements OnInit {
     this.isMenuOpen = !this.isMenuOpen;
   }
 
+
   onLogOut(): void {
-    this.tokenService.logOut();
-    window.location.reload();
+    this.modalTitle = 'Confirmar cierre de sesión';
+    this.modalMessage = '¿Está seguro de que desea cerrar sesión?';
+    this.modalHeaderClass = 'modal-neutral-bg';
+    this.confirmButtonText = 'Aceptar';
+    this.confirmButtonClass = 'btn-danger';
+    this.confirmModalCallback = () => {
+      this.tokenService.logOut();
+      this.isLogged = false;
+      this.isAdmin = false;
+      this.isProfessor = false;
+      this.isStudent = false;
+      this.router.navigate(['/']);
+    };
+    this.showAppModal = true;
   }
+
+  confirmAppModal(): void {
+    const cb = this.confirmModalCallback;
+    this.showAppModal = false;
+    this.confirmModalCallback = null;
+    if (cb) {
+      cb();
+    }
+  }
+
+  closeAppModal(): void {
+    this.showAppModal = false;
+    this.confirmModalCallback = null;
+  }
+
 
   goBack() {
     this.backClicked.emit();

@@ -48,3 +48,22 @@
   </ng-container>
 
 </div>
+
+
+<!-- Modal de confirmación para cerrar sesión -->
+<div class="app-modal-backdrop" *ngIf="showAppModal">
+  <div class="app-modal-content" (click)="$event.stopPropagation()">
+    <div class="app-modal-header" [ngClass]="modalHeaderClass">
+      <h5 class="app-modal-title">{{ modalTitle }}</h5>
+    </div>
+    <div class="app-modal-body">
+      <p>{{ modalMessage }}</p>
+      <div class="app-modal-actions">
+        <button type="button" class="btn btn-secondary app-modal-btn"
+          (click)="closeAppModal()">Cancelar</button>
+        <button type="button" class="btn app-modal-btn" [ngClass]="confirmButtonClass"
+          (click)="confirmAppModal()">{{ confirmButtonText }}</button>
+      </div>
+    </div>
+  </div>
+</div>
