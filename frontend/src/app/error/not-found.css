@@ -1,0 +1,28 @@
+
+.error-page-wrapper {
+  min-height: calc(100vh - 180px);
+  background-color: #f8f9fa;
+}
+
+.error-card {
+  max-width: 500px;
+  width: 100%;
+  border-top: 4px solid #c8102e;
+}
+
+.error-code {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #c8102e;
+}
+
+.error-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.error-text {
+  font-size: 1rem;
+}

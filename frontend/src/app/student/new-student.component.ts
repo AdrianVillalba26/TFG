@@ -25,6 +25,7 @@ export class NewStudentComponent {
   selectedFile: File | null = null;
 
   activeTab: string = 'single';
+  fileError: string = '';
 
   constructor(private authService: AuthService, private competitionService: CompetitionService) { }
 
@@ -35,7 +36,8 @@ export class NewStudentComponent {
     const observer: Observer<any> = {
       next: (userId) => {
         this.competitionService.createUser(this.competitionId, userId).subscribe({
-          next: () => {console.log('Usuario vinculado a la competición exitosamente');
+          next: () => {
+            console.log('Usuario vinculado a la competición exitosamente');
             this.close.emit('Usuario creado correctamente.');
           },
           error: (err) => console.error('Error al vincular al usuario:', err)
@@ -64,23 +66,49 @@ export class NewStudentComponent {
     this.authService.new(this.newUser).subscribe(observer);
   }
 
+
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    this.fileError = '';
+
+    if (!file) {
+      this.selectedFile = null;
+      return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      this.selectedFile = null;
+      event.target.value = '';
+      this.close.emit('Error de formato: selecciona un archivo con extensión .xlsx.');
+      return;
+    }
+
+    this.selectedFile = file;
+  }
+
+
   addStudentExcel() {
     if (!this.selectedFile) return;
 
+    this.fileError = '';
     const formData = new FormData();
-    formData.append('file', this.selectedFile!);
+    formData.append('file', this.selectedFile);
 
     this.competitionService.addByExcel(this.competitionId, formData).subscribe({
-      next: () => {
-        this.close.emit('Alumnos creados correctamente.');
+      next: (res) => {
+        const msg = res?.message || 'Alumnos importados correctamente.';
+        this.close.emit(msg);
       },
       error: (error) => {
         console.error('Error creando los alumnos', error);
+        const msg =
+          error?.error?.mensaje ||
+          error?.error?.message ||
+          'Error al importar el archivo. Revisa que tenga las columnas Nombre, Correo y Contraseña como texto.';
+        this.close.emit(msg);
       }
     });
   }
 
-  onFileSelected(event: any) {
-    this.selectedFile = event.target.files[0];
-  }
+
 }

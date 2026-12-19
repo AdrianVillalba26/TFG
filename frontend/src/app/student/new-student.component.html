@@ -61,7 +61,15 @@
             </form>
           </div>
         </div>
+        
         <div *ngIf="activeTab === 'some'">
+          <div class="template-download mb-3">
+            <a href="assets/plantilla_alumnos.xlsx" download="plantilla_alumnos.xlsx"
+              class="btn btn-outline-secondary w-100">
+              <i class="fas fa-download me-2"></i> Descargar plantilla (.xlsx)
+            </a>
+          </div>
+
           <form (submit)="addStudentExcel()" class="upload-form">
             <input type="file" accept=".xlsx" (change)="onFileSelected($event)" />
             <button class="btn primary" type="submit" [disabled]="!selectedFile">

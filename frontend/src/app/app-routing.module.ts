@@ -19,6 +19,7 @@ import { ContestViewComponent } from './contest/contest-view.component';
 import { CompetitionRankingComponent } from './competition/competition-ranking.component';
 import { WordleListStudentComponent } from './wordle/wordle-list-student.component';
 import { CompetitionViewComponent } from './competition/competition-view.component';
+import { NotFoundComponent } from './error/not-found';
 
 const routes: Routes = [
   { path: '', component: IndexComponent },
@@ -38,7 +39,8 @@ const routes: Routes = [
   { path: ':competitionName/alumnos', component: StudentListComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin'] } },
   { path: 'nuevoProfesor', component: NewProfessorComponent, canActivate: [prodGuard], data: { expectedRol: ['admin'] } },
   { path: ':contestId/verEstadisticas', component: ContestStatisticsComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
-  { path: ':contestId/verRanking', component: ContestRankingComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } }
+  { path: ':contestId/verRanking', component: ContestRankingComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
+  { path: '**', component: NotFoundComponent }
 ];
 
 @NgModule({
