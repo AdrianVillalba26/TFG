@@ -36,7 +36,10 @@
                     <div class="form-group mb-4">
                         <label for="password" class="form-label">Contraseña</label>
                         <input type="password" name="password" id="password" class="form-control" [(ngModel)]="password"
-                            #passwordInput="ngModel" placeholder="Dejar en blanco para no cambiar">
+                            #passwordInput="ngModel">
+                        <small class="form-text text-muted">
+                            Si dejas este campo vacío, la contraseña actual del usuario no se modificará.
+                        </small>
                     </div>
 
                     <div class="form-group text-center">
@@ -65,8 +68,7 @@
         <div class="app-modal-body">
             <p>{{ modalMessage }}</p>
             <div *ngIf="modalHeaderClass === 'modal-success-bg'" class="app-modal-actions">
-                <button type="button" class="btn btn-success app-modal-btn"
-                    (click)="closeAppModal()">Aceptar</button>
+                <button type="button" class="btn btn-success app-modal-btn" (click)="closeAppModal()">Aceptar</button>
             </div>
         </div>
     </div>
