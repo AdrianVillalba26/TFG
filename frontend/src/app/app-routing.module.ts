@@ -40,6 +40,7 @@ const routes: Routes = [
   { path: 'nuevoProfesor', component: NewProfessorComponent, canActivate: [prodGuard], data: { expectedRol: ['admin'] } },
   { path: ':contestId/verEstadisticas', component: ContestStatisticsComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
   { path: ':contestId/verRanking', component: ContestRankingComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
+  { path: 'error', component: NotFoundComponent },
   { path: '**', component: NotFoundComponent }
 ];
 

@@ -115,6 +115,34 @@ export class PlayWordleComponent {
 
     this.contestService.getContestById(history.state.contestId).subscribe({
       next: (cont) => {
+
+        const hasNoWords =
+          !cont?.wordlesLength ||
+          cont.wordlesLength.length === 0 ||
+          cont.wordlesLength.some((len: number) => !len || len <= 0);
+
+        if (hasNoWords) {
+          if (this.intervalId) {
+            clearInterval(this.intervalId);
+          }
+
+          this.router.navigate(['/error'], { 
+            state: {
+              code: 'Aviso',
+              title: 'Sin palabras asociadas',
+              message: 'Este Wordle o concurso no tiene palabras asociadas todavía.',
+              buttonText: 'Volver al concurso',
+              returnUrl: `${cont.id}/concurso`,
+              returnState: {
+                competitionName: this.competitionName,
+                professorName: this.professorName,
+                competitionId: this.competitionId
+              }
+            }
+          });
+          return;
+        }
+
         this.contest = cont;
         this.numTries = cont.numTries;
         this.endTime = new Date(cont.endDate);
