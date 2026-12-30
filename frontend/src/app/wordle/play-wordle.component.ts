@@ -321,6 +321,12 @@ export class PlayWordleComponent {
     if (!this.checkWordLenght(wordFromCurTry))
       return;
 
+    if (this.hasAlreadyTriedWord(wordFromCurTry)) {
+      this.showInfoMessage('Ya has probado esa palabra en este turno');
+      this.shakeTryContainer(this.numSubmittedTries);
+      return;
+    }
+
     if (this.contest.useDictionary) {
       const checkDictionary = this.contest.useExternalFile
         ? () => this.contestService.existsInExternalDictionary(wordFromCurTry, this.contest.id)
@@ -337,6 +343,23 @@ export class PlayWordleComponent {
       this.continueGameLogic(true, wordFromCurTry, curTry);
     }
   }
+
+
+  private hasAlreadyTriedWord(word: string): boolean {
+    const normalizedWord = word.trim().toUpperCase();
+    for (let i = 0; i < this.numSubmittedTries; i++) {
+      const previousWord = this.tries[i].letters
+        .map((letter) => letter.text)
+        .join('')
+        .trim()
+        .toUpperCase();
+      if (previousWord === normalizedWord) {
+        return true;
+      }
+    }
+    return false;
+  }
+
 
   private checkWordLenght(word: string) {
     if (word.length < this.wordleLength[this.wordleOrder[this.currentWordleIndex]]) {
