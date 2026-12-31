@@ -29,7 +29,7 @@ const routes: Routes = [
   { path: 'competiciones', component: CompetitionListComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
   { path: 'competicion/:competitionName', component: CompetitionViewComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin', 'student'] } },
   { path: ':competitionName/ranking', component: CompetitionRankingComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'student', 'admin'] } },
-  { path: 'wordles', component: WordleListComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin'] } },
+  { path: 'wordles/:professorName', component: WordleListComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin'] } },
   { path: 'wordlesResueltos', component: WordleListStudentComponent, canActivate: [prodGuard], data: { expectedRol: ['student'] } },
   { path: ':folderId/wordles', component: FolderListComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin'] } },
   { path: ':wordle/editarWordle', component: EditWordleComponent, canActivate: [prodGuard], data: { expectedRol: ['professor', 'admin'] } },

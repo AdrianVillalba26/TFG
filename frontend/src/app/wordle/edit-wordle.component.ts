@@ -110,7 +110,7 @@ export class EditWordleComponent implements OnInit {
     this.wordleService.updateWordle(this.wordInitial, this.wordle.trim(), this.contestsUse).subscribe({
       next: () => {
         this.openSuccessModal('Wordle editado correctamente.', () => {
-          this.router.navigate(['/wordles'], { state: { professorName: this.professorName } });
+          this.router.navigate(['/wordles', this.professorName], { state: { professorName: this.professorName } });
         });
       },
       error: (e) => {
@@ -147,6 +147,6 @@ export class EditWordleComponent implements OnInit {
   
 
   goBack() {
-    this.router.navigate(['/wordles']);
+    this.router.navigate(['/wordles', this.professorName], { state: { professorName: this.professorName } });
   }
 }

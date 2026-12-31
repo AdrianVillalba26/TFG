@@ -23,7 +23,7 @@
         Página Principal
       </button>
 
-      <button class="nav-button" routerLink="/wordles" routerLinkActive="active"
+      <button class="nav-button" [routerLink]="['/wordles', userName]" routerLinkActive="active"
         *ngIf="isProfessor && !isPlayingWordle" (click)="isMenuOpen = false">
         Ver Wordles
       </button>

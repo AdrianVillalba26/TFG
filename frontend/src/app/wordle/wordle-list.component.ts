@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { Wordle } from '../models/wordle';
 import { WordleService } from '../service/wordle.service';
 import { TokenService } from '../service/token.service';
-import { NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { Folder } from '../models/folder';
 
 @Component({
@@ -48,7 +48,7 @@ export class WordleListComponent implements OnInit {
   deleteConfirmMessage: string = '';
 
 
-  constructor(private wordleService: WordleService, private tokenService: TokenService, private router: Router) {
+  constructor(private wordleService: WordleService, private tokenService: TokenService, private router: Router, private route: ActivatedRoute) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         if (event.navigationTrigger == 'popstate') {
@@ -59,12 +59,37 @@ export class WordleListComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.tokenService.getAuthorities().includes("ROLE_PROFESSOR"))
-      this.professorName = this.tokenService.getUserName()!;
-    if (this.tokenService.getAuthorities().includes("ROLE_ADMIN")) {
-      this.professorName = history.state.professorName;
-      this.isAdmin = true;
-    }
+    this.route.paramMap.subscribe((params) => {
+      const routeProfessor = this.route.snapshot.paramMap.get('professorName');
+      const authorities = this.tokenService.getAuthorities();
+      const currentUser = this.tokenService.getUserName()!;
+
+      this.isAdmin = authorities.includes("ROLE_ADMIN");
+
+      if (routeProfessor) {
+        if (!this.isAdmin && authorities.includes("ROLE_PROFESSOR") && routeProfessor !== currentUser) {
+          this.router.navigate(['/wordles', currentUser]);
+          return;
+        }
+        this.professorName = routeProfessor;
+      } else if (this.isAdmin) {
+        this.professorName = history.state?.professorName || '';
+        if (!this.professorName) {
+          this.router.navigate(['/usuarios']);
+          return;
+        }
+      } else if (authorities.includes("ROLE_PROFESSOR")) {
+        this.professorName = currentUser;
+      }
+
+      this.loadProfessorData();
+    });
+  }
+
+  loadProfessorData(): void {
+    this.folderList = [];
+    this.wordleList = [];
+    this.isExpanded = [];
 
     this.wordleService.getFoldersByProfessor(this.professorName).subscribe({
       next: (folders) => {
@@ -72,20 +97,29 @@ export class WordleListComponent implements OnInit {
         this.folderList.forEach((folder) => {
           sortWordlesInFolder(folder);
           this.isExpanded.push(false);
-        })
+        });
       },
       error: (e) => {
         console.error('Error obteniendo las carpetas', e);
-        this.openErrorModal('No se han podido obtener las carpetas.');
+        if (e.status === 404 || e.status === 400) {
+          this.redirectToErrorPage(`No se ha encontrado el profesor "${this.professorName}".`);
+        } else {
+          this.openErrorModal('No se han podido obtener las carpetas.');
+        }
       }
     });
+
     this.wordleService.getWordlesByProfessor(this.professorName).subscribe({
       next: (wordles) => {
         this.wordleList = wordles.sort((a, b) => a.word.localeCompare(b.word));
       },
       error: (e) => {
         console.error('Error obteniendo los wordles', e);
-        this.openErrorModal('No se han podido obtener los wordles.');
+        if (e.status === 404 || e.status === 400) {
+          this.redirectToErrorPage(`No se ha encontrado el profesor "${this.professorName}".`);
+        } else {
+          this.openErrorModal('No se han podido obtener los wordles.');
+        }
       }
     });
   }
@@ -311,9 +345,29 @@ export class WordleListComponent implements OnInit {
     else
       this.router.navigate(['/competiciones']);
   }
+
+
+  private redirectToErrorPage(
+  message: string,
+  code: string = '404',
+  title: string = 'Profesor no encontrado'
+): void {
+  this.router.navigate(['/error'], {
+    state: {
+      code,
+      title,
+      message,
+      buttonText: this.isAdmin ? 'Volver a usuarios' : 'Volver a la página principal',
+      returnUrl: this.isAdmin ? '/usuarios' : '/competiciones'
+    }
+  });
+}
+
 }
 
 function sortWordlesInFolder(folder: Folder) {
   folder.wordles.sort((a, b) => a.word.localeCompare(b.word));
   folder.folders.forEach(subFolder => sortWordlesInFolder(subFolder));
 }
+
+

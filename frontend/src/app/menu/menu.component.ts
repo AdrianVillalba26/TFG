@@ -30,6 +30,7 @@ export class MenuComponent implements OnInit {
   confirmButtonText: string = 'Aceptar';
   confirmButtonClass: string = 'btn-danger';
   confirmModalCallback: (() => void) | null = null;
+  userName: string = '';
 
 
   constructor(private tokenService: TokenService, private router: Router) { }
@@ -38,8 +39,10 @@ export class MenuComponent implements OnInit {
 
     this.mobilePhone = window.innerWidth < 768;
 
-    if (this.tokenService.getToken())
+    if (this.tokenService.getToken()) {
       this.isLogged = true;
+      this.userName = this.tokenService.getUserName() || '';
+    }
     else
       this.isLogged = false;
 
@@ -68,6 +71,7 @@ export class MenuComponent implements OnInit {
       this.isAdmin = false;
       this.isProfessor = false;
       this.isStudent = false;
+      this.userName = '';
       this.router.navigate(['/']);
     };
     this.showAppModal = true;

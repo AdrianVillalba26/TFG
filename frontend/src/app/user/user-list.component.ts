@@ -170,6 +170,6 @@ export class UserListComponent implements OnInit {
   }
 
   navigateToWordleList(professorName: string) {
-    this.router.navigate(['/wordles'], { state: { professorName: professorName } });
+    this.router.navigate(['/wordles', professorName], { state: { professorName: professorName } });
   }
 }
