@@ -266,38 +266,54 @@ export class PlayWordleComponent {
         this.curLetterIndex++;
       }
     } else if (key.length === 1 && !this.isAccentMode && /^[a-zñ]$/i.test(key)) {
-
-      if (this.curLetterIndex < (this.numSubmittedTries + 1) * this.wordleLength[this.wordleOrder[this.currentWordleIndex]]) {
-        this.setLetter(key);
-        this.curLetterIndex++;
-      }
+        this.writeSequentialLetter(key);
     }
     else if (key === 'Backspace') {
       const wordleLength = this.wordleLength[this.wordleOrder[this.currentWordleIndex]];
       const minIndex = this.numSubmittedTries * wordleLength;
-      const maxIndex = (this.numSubmittedTries + 1) * wordleLength;
+      const currentLetters = this.tries[this.numSubmittedTries].letters;
 
-      if (this.curLetterIndex === minIndex) {
-        this.setLetter('');
-      } else if (this.curLetterIndex === maxIndex) {
-        this.curLetterIndex--;
-        this.setLetter('');
-      } else {
-        const tryIndex = Math.floor(this.curLetterIndex / wordleLength);
-        const letterIndex = this.curLetterIndex % wordleLength;
-        const currentLetter = this.tries[tryIndex].letters[letterIndex].text;
-
-        if (currentLetter === '') {
-          this.curLetterIndex--;
-          this.setLetter('');
-        } else {
-          this.setLetter('');
-          this.curLetterIndex--;
+      let lastFilledIndex = -1;
+      for (let i = wordleLength - 1; i >= 0; i--) {
+        if (currentLetters[i].text !== '') {
+          lastFilledIndex = i;
+          break;
         }
       }
+
+      if (lastFilledIndex === -1) {
+        this.curLetterIndex = minIndex;
+        return;
+      }
+
+      const expectedCursorIndex = minIndex + lastFilledIndex + 1;
+      const lastLetterCursorIndex = minIndex + lastFilledIndex;
+
+      if (this.curLetterIndex !== expectedCursorIndex && this.curLetterIndex !== lastLetterCursorIndex) {
+        this.showInfoMessage('Sitúate en la última letra para borrar de derecha a izquierda');
+        this.shakeTryContainer(this.numSubmittedTries);
+        return;
+      }
+
+      currentLetters[lastFilledIndex].text = '';
+      this.curLetterIndex = lastLetterCursorIndex;
     } else if (key === 'Enviar' || key === 'Enter') {
       this.checkCurrentTry();
     }
+  }
+
+  private writeSequentialLetter(key: string) {
+    const wordleLength = this.wordleLength[this.wordleOrder[this.currentWordleIndex]];
+    const minIndex = this.numSubmittedTries * wordleLength;
+    const currentLetters = this.tries[this.numSubmittedTries].letters;
+
+    const firstEmptyIndex = currentLetters.findIndex((letter) => letter.text === '');
+    if (firstEmptyIndex === -1) {
+      return;
+    }
+
+    currentLetters[firstEmptyIndex].text = key;
+    this.curLetterIndex = minIndex + firstEmptyIndex + 1;
   }
 
   selectCell(tryIndex: number, letterIndex: number) {
